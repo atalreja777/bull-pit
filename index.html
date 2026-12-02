@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bull Pit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Bull Pit: a trading-pit quiz party. One big screen hosts, phones answer. */
+:root {
+  --bg: #0B1B2B; --bg2: #12283D; --ink: #F2F6FA; --muted: #8FA6BB; --line: #23405A;
+  --gold: #FFC83D; --good: #2BD68B; --bad: #FF5D5D;
+  --a: #3D8BFF; --b: #FF8A3D; --c: #B46BFF; --d: #19C2B0;
+  --display: "Archivo Black", Impact, system-ui, sans-serif; --body: Inter, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+html, body { margin: 0; min-height: 100% }
+body { background: radial-gradient(1200px 600px at 50% -10%, #1C3B5A, var(--bg)); background-color: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) }
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 18px }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -.01em; text-wrap: balance }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px }
+.logo { font-family: var(--display); font-size: clamp(56px, 13vw, 120px); line-height: .85; text-align: center; margin-top: 10px }
+.logo span { color: var(--gold) }
+.sub { text-align: center; color: var(--muted); font-size: 18px; margin: 0 }
+.card { background: var(--bg2); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 12px }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px }
+input[type=text] { width: 100%; background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 14px; font-size: 18px }
+input.code { font-family: var(--mono); text-transform: uppercase; letter-spacing: .35em; text-align: center; font-size: 28px; font-weight: 700 }
+.btn { border: 0; border-radius: 12px; padding: 15px 18px; font-weight: 800; font-size: 18px; background: var(--gold); color: #1A1300 }
+.btn.ghost { background: transparent; border: 2px solid var(--line); color: var(--ink) }
+.btn:disabled { opacity: .4; cursor: not-allowed }
+.muted { color: var(--muted) }
+.center { text-align: center }
+.big-code { font-family: var(--mono); font-size: clamp(56px, 16vw, 140px); font-weight: 700; letter-spacing: .12em; color: var(--gold); text-align: center; line-height: 1 }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
+.chip { background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font-weight: 600; animation: pop .3s ease-out }
+@keyframes pop { from { transform: scale(.6); opacity: 0 } }
+.q { font-family: var(--display); font-size: clamp(24px, 4.5vw, 44px); text-align: center; line-height: 1.15 }
+.meta { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-family: var(--mono); font-weight: 700 }
+.timer { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden }
+.timer i { display: block; height: 100%; background: var(--gold); width: 100% }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+@media (max-width: 560px) { .opts { grid-template-columns: 1fr } }
+.opt { border: 0; border-radius: 14px; padding: 18px 16px; min-height: 84px; font-size: 19px; font-weight: 800; color: #fff; text-align: left; display: flex; gap: 12px; align-items: center; transition: transform .1s, opacity .2s }
+.opt b { font-family: var(--mono); background: rgba(0,0,0,.25); border-radius: 8px; padding: 4px 9px; flex: none }
+.opt:active { transform: scale(.98) }
+.opt.A { background: var(--a) } .opt.B { background: var(--b) } .opt.C { background: var(--c) } .opt.D { background: var(--d) }
+.opt.dim { opacity: .25 } .opt.right { outline: 5px solid var(--good); opacity: 1 } .opt.picked { outline: 5px solid #fff }
+.bars { display: grid; gap: 8px }
+.barrow { display: grid; grid-template-columns: 34px 1fr 40px; gap: 10px; align-items: center; font-weight: 700 }
+.barrow .track { height: 26px; background: var(--bg); border-radius: 8px; overflow: hidden }
+.barrow .fill { height: 100%; border-radius: 8px }
+.board { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
+.board li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; background: var(--bg); border-radius: 12px; padding: 12px 14px; font-weight: 700 }
+.board li.me { outline: 2px solid var(--gold) }
+.board .r { font-family: var(--mono); color: var(--gold) }
+.board .s { font-family: var(--mono) }
+.explain { background: var(--bg); border-left: 4px solid var(--gold); border-radius: 8px; padding: 12px 14px; font-size: 17px }
+.result { font-family: var(--display); font-size: clamp(40px, 10vw, 72px); text-align: center }
+.result.good { color: var(--good) } .result.bad { color: var(--bad) }
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end }
+.podium div { background: var(--bg); border-radius: 12px 12px 0 0; padding: 12px 8px; text-align: center; font-weight: 800; overflow-wrap: anywhere }
+.podium .p1 { height: 190px; border-top: 6px solid var(--gold) } .podium .p2 { height: 150px; border-top: 6px solid #C9D3DD } .podium .p3 { height: 120px; border-top: 6px solid #D58B4E }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px }
+.how div { color: var(--muted); font-size: 15px } .how b { color: var(--ink); display: block; font-size: 16px; margin-bottom: 2px }
+.toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-weight: 700; z-index: 9; max-width: calc(100% - 32px) }
+.net { text-align: center; color: var(--gold); font-weight: 700 }
+@media (prefers-reduced-motion: reduce) { .chip { animation: none } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+// ---------------- Questions ----------------
+const QS = [
+  ['What does owning a share of stock mean?', ['You own a small piece of the company', 'You lent the company money', 'You work for the company', 'You get a fixed paycheck'], 0, 'A stock is a slice of ownership. Bonds are loans.'],
+  ['What is a bond?', ['A loan you make that pays interest', 'A share of a company', 'A type of savings app', 'A government tax'], 0, 'Bond buyers lend money and get paid interest.'],
+  ['A "bull market" means prices are…', ['Rising for a long stretch', 'Falling for a long stretch', 'Not moving at all', 'Only rising for one day'], 0, 'Bulls charge up. Bears swipe down.'],
+  ['A "bear market" is usually a drop of at least…', ['20% from a recent high', '2%', '5%', '90%'], 0, 'A 20% fall from the high is the usual definition.'],
+  ['What is a dividend?', ['Profit a company pays to shareholders', 'A fee for buying stock', 'A loan from a bank', 'A stock split'], 0, 'Some companies share profits as cash dividends.'],
+  ['What does P/E ratio compare?', ['Share price to earnings per share', 'Profit to expenses', 'Price to equity debt', 'Public to employee shares'], 0, 'High P/E often means investors expect fast growth.'],
+  ['"Diversification" means…', ['Spreading money across many investments', 'Putting everything in one stock', 'Only buying bonds', 'Selling everything'], 0, 'Don’t put all your eggs in one basket.'],
+  ['What is an index fund?', ['A fund that buys every stock in an index', 'A fund run by a star stock picker', 'A savings account', 'A single tech stock'], 0, 'Low cost, broad, and hard to beat over time.'],
+  ['ETF stands for…', ['Exchange-Traded Fund', 'Easy Transfer Fund', 'Equity Tax Form', 'Electronic Trust Fee'], 0, 'ETFs trade on the exchange like single stocks.'],
+  ['What is compound interest?', ['Earning returns on your past returns', 'Interest that never changes', 'A bank penalty', 'Interest paid only once'], 0, 'It snowballs: growth on top of growth.'],
+  ['IPO stands for…', ['Initial Public Offering', 'Internal Price Order', 'Interest Paid Out', 'Index Portfolio Option'], 0, 'An IPO is when a company first sells shares to the public.'],
+  ['"Short selling" is a bet that a stock will…', ['Go down', 'Go up', 'Stay exactly flat', 'Pay a dividend'], 0, 'Borrow shares, sell now, buy back cheaper later.'],
+  ['What is inflation?', ['Prices rising so cash buys less', 'Stocks going up', 'Interest rates falling', 'A company growing'], 0, 'At 3% inflation, $100 buys about $97 of stuff a year later.'],
+  ['"Market cap" is…', ['Share price × number of shares', 'The most a stock can rise', 'A company’s yearly profit', 'A limit on trading'], 0, 'It’s what the whole company is worth on the market.'],
+  ['A "blue chip" stock is…', ['A big, reliable, established company', 'A brand-new startup', 'A penny stock', 'A crypto coin'], 0, 'Named after the highest-value poker chips.'],
+  ['What does "liquidity" describe?', ['How fast you can sell without moving the price', 'How much water a company uses', 'A company’s debt', 'A stock’s dividend'], 0, 'Cash is the most liquid asset. A house is not.'],
+  ['"Volatility" measures…', ['How wildly a price swings', 'How much a stock pays out', 'How old a company is', 'How many shares exist'], 0, 'High volatility means big swings both ways.'],
+  ['What is a "limit order"?', ['Buy or sell only at your price or better', 'Buy at any price right now', 'A cap on how much you can own', 'A tax on trades'], 0, 'A market order takes any price. A limit order waits for yours.'],
+  ['A "stop-loss" order…', ['Sells automatically if the price drops to a set level', 'Stops you from buying', 'Freezes the market', 'Locks in a dividend'], 0, 'It caps how much you can lose.'],
+  ['"Dollar-cost averaging" means…', ['Investing the same amount on a regular schedule', 'Only buying when prices are low', 'Converting dollars to euros', 'Averaging your losses'], 0, 'It takes the guesswork out of timing the market.'],
+  ['What is a "portfolio"?', ['All the investments you own', 'A single stock', 'A bank statement', 'A company’s logo'], 0, 'Your portfolio is your whole collection of investments.'],
+  ['Revenue is…', ['All money a company brings in before costs', 'Profit after costs', 'Money the company owes', 'The stock price'], 0, 'Revenue is the top line. Profit is the bottom line.'],
+  ['What is "leverage"?', ['Using borrowed money to make a bigger bet', 'A type of bond', 'Paying off debt early', 'A company merger'], 0, 'It magnifies gains and losses.'],
+  ['A "recession" is…', ['A broad economic decline lasting months', 'One bad day on the market', 'A company going public', 'A rise in interest rates'], 0, 'Often defined as two quarters of shrinking GDP.'],
+  ['GDP measures…', ['The total value of goods and services a country produces', 'A government’s debt', 'Stock market gains', 'Average income tax'], 0, 'Gross Domestic Product is the size of the economy.'],
+  ['When interest rates rise, existing bond prices usually…', ['Fall', 'Rise', 'Stay the same', 'Double'], 0, 'New bonds pay more, so older, lower-paying bonds are worth less.'],
+  ['What is a "capital gain"?', ['Profit from selling something for more than you paid', 'Money you borrow', 'A company’s headquarters', 'Interest on savings'], 0, 'Buy at $10, sell at $15: $5 capital gain.'],
+  ['An "asset" is…', ['Something you own that has value', 'Money you owe', 'A monthly bill', 'A type of tax'], 0, 'Assets minus liabilities equals net worth.'],
+  ['A "liability" is…', ['Money you owe', 'Something you own', 'A stock that went up', 'A dividend'], 0, 'Loans and credit card debt are liabilities.'],
+  ['What is a 401(k)?', ['A US workplace retirement account', 'A type of crypto', 'A stock ticker', 'A tax form for businesses'], 0, 'Many employers match part of what you put in.'],
+  ['A Roth IRA lets your money grow…', ['Tax-free for retirement', 'With no limits at all', 'Only in bonds', 'Only until age 30'], 0, 'You pay tax now, and qualified withdrawals later are tax-free.'],
+  ['What is a "hedge"?', ['An investment that offsets possible losses', 'A risky all-in bet', 'A garden stock', 'A type of loan'], 0, 'Like insurance for your portfolio.'],
+  ['"Yield" on an investment is…', ['Income it pays as a % of its price', 'Its total price', 'Its number of owners', 'How old it is'], 0, 'A $100 bond paying $5 a year yields 5%.'],
+  ['The S&P 500 tracks…', ['About 500 large US companies', 'The 500 richest people', '500 cryptocurrencies', '500 banks worldwide'], 0, 'It’s the most common benchmark for US stocks.'],
+  ['The "bid-ask spread" is…', ['The gap between the best buy and sell prices', 'A dividend schedule', 'A stock split', 'A brokerage fee'], 0, 'Tighter spreads usually mean more liquidity.'],
+  ['What does "rebalancing" a portfolio mean?', ['Selling some winners and buying laggards to hit your target mix', 'Selling everything', 'Only buying new stocks', 'Moving to cash'], 0, 'It keeps your risk where you planned it.'],
+  ['What is a stock split?', ['More shares at a lower price each, same total value', 'A company breaking into two', 'A dividend cut', 'A stock losing half its value'], 0, 'A 2-for-1 split turns 1 share at $100 into 2 at $50.'],
+  ['An "emergency fund" usually covers about…', ['3 to 6 months of expenses', '1 week of expenses', '10 years of salary', 'Nothing, invest it all'], 0, 'Cash for surprises, so you don’t sell investments at a bad time.'],
+  ['Which is usually the riskiest?', ['A single small startup stock', 'A US Treasury bond', 'A savings account', 'A broad index fund'], 0, 'One small company can go to zero. A whole index rarely does.'],
+  ['"Buy low, sell high" describes…', ['Making a profit on a trade', 'Short selling', 'Paying dividends', 'Inflation'], 0, 'Easy to say, hard to time.'],
+];
+const LETTERS = ['A', 'B', 'C', 'D'];
+const Q_TIME = 20000, REVEAL_TIME = 7000, ROUNDS = 10;
+
+// ---------------- Relay (ntfy.sh public pub/sub) ----------------
+const RELAY = 'https://ntfy.sh/';
+const topicFor = code => 'bullpit-v1-' + code.toLowerCase();
+let es = null, onMsg = null, sendQ = Promise.resolve();
+function listen(code, handler) {
+  stop(); onMsg = handler;
+  const open = () => {
+    es = new EventSource(RELAY + topicFor(code) + '/sse');
+    es.addEventListener('message', e => { try { const m = JSON.parse(JSON.parse(e.data).message); onMsg && onMsg(m) } catch { } });
+    es.onopen = () => net('');
+    es.onerror = () => net('Reconnecting…');
+  };
+  open();
+}
+function stop() { if (es) es.close(); es = null; onMsg = null }
+function send(code, obj) {
+  const body = JSON.stringify(obj);
+  const go = (tries) => fetch(RELAY + topicFor(code), { method: 'POST', body }).then(r => {
+    if (r.status === 429 && tries < 6) return new Promise(res => setTimeout(res, 1500 * (tries + 1))).then(() => go(tries + 1));
+    if (!r.ok && tries < 3) return new Promise(res => setTimeout(res, 800)).then(() => go(tries + 1));
+  }).catch(() => tries < 3 ? new Promise(res => setTimeout(res, 1000)).then(() => go(tries + 1)) : net('Can’t reach the game server. Check your internet.'));
+  sendQ = sendQ.then(() => go(0));
+  return sendQ;
+}
+
+// ---------------- Helpers ----------------
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch { } } };
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2500) }
+function net(m) { const n = $('#net'); if (n) { n.textContent = m; n.hidden = !m } }
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+const myId = (() => { let id = sessionStorage.getItem('bp-id'); if (!id) { id = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('bp-id', id) } return id })();
+let timerRAF;
+function runTimer(ms) {
+  cancelAnimationFrame(timerRAF); const end = performance.now() + ms;
+  const tick = () => { const left = Math.max(0, end - performance.now()); const bar = $('#tbar'), sec = $('#tsec'); if (bar) bar.style.width = (left / ms * 100) + '%'; if (sec) sec.textContent = Math.ceil(left / 1000) + 's'; if (left > 0) timerRAF = requestAnimationFrame(tick) };
+  tick();
+}
+
+// ---------------- Home ----------------
+function home() {
+  stop();
+  const name = store.get('bp-name') || '';
+  const pre = (location.hash.match(/^#([A-Za-z]{5})$/) || [])[1] || '';
+  $('#app').innerHTML = `
+    <div class="logo">BULL<span>PIT</span></div>
+    <p class="sub">The investing quiz party. One screen hosts, everyone plays on their phone.</p>
+    <div class="cards">
+      <form class="card" id="joinF">
+        <h2>Join a game</h2>
+        <input type="text" class="code" id="code" maxlength="5" placeholder="CODE" value="${esc(pre)}" autocomplete="off" aria-label="Game code">
+        <input type="text" id="name" maxlength="16" placeholder="Your name" value="${esc(name)}" aria-label="Your name">
+        <button class="btn" type="submit">Join</button>
+      </form>
+      <div class="card">
+        <h2>Host a game</h2>
+        <p class="muted" style="margin:0">Put this on a laptop or TV everyone can see. You get a code, friends join on their phones, and you press Start. ${ROUNDS} questions, ${Q_TIME / 1000} seconds each.</p>
+        <button class="btn" id="hostB" type="button">Create game</button>
+      </div>
+    </div>
+    <div class="how">
+      <div><b>Fast + right = more points</b>Up to 1,000 points per question. The quicker you lock in a correct answer, the more you get.</div>
+      <div><b>Streaks pay</b>Each correct answer in a row adds a 100-point streak bonus.</div>
+      <div><b>Learn as you go</b>After every question you see the right answer and a one-line explanation.</div>
+    </div>`;
+  $('#joinF').onsubmit = e => { e.preventDefault(); const c = $('#code').value.trim().toUpperCase(), n = $('#name').value.trim(); if (!/^[A-Z]{5}$/.test(c)) return toast('Codes are 5 letters.'); if (!n) return toast('Type your name.'); store.set('bp-name', n); player(c, n) };
+  $('#hostB').onclick = host;
+}
+
+// ---------------- Host ----------------
+function host() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let code = ''; for (let i = 0; i < 5; i++) code += A[Math.floor(Math.random() * A.length)];
+  const H = { code, players: {}, phase: 'lobby', order: [], n: -1, answers: {}, sentAt: 0, scores: {}, streak: {}, last: {} };
+  try { history.replaceState(null, '', '#' + code) } catch { }
+  const joinUrl = location.origin + location.pathname;
+  const lobby = () => {
+    const ps = Object.values(H.players);
+    $('#app').innerHTML = `
+      <p class="sub">Go to <b style="color:var(--ink)">${esc(joinUrl.replace(/^https?:\/\//, ''))}</b> and enter</p>
+      <div class="big-code">${code}</div>
+      <p class="net" id="net" hidden></p>
+      <div class="card"><div class="meta"><span>PLAYERS</span><span>${ps.length}</span></div>
+        <div class="chips">${ps.map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<span class="muted">Waiting for players to join…</span>'}</div></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" id="startB" ${ps.length ? '' : 'disabled'} type="button">Start game</button>
+        <button class="btn ghost" id="copyB" type="button">Copy invite</button>
+        <button class="btn ghost" id="quitB" type="button">Quit</button></div>`;
+    $('#startB').onclick = start;
+    $('#copyB').onclick = () => { const t = `Play Bull Pit with me! Go to ${joinUrl}#${code} (code ${code})`; navigator.clipboard?.writeText(t).then(() => toast('Invite copied'), () => toast(t)) };
+    $('#quitB').onclick = () => { location.hash = ''; home() };
+  };
+  const board = () => Object.values(H.players).map(p => ({ id: p.id, name: p.name, score: H.scores[p.id] || 0 })).sort((a, b) => b.score - a.score);
+  const ask = () => {
+    H.n++; H.answers = {}; H.phase = 'q'; H.sentAt = Date.now();
+    const [q, opts, ans, why] = QS[H.order[H.n]];
+    // shuffle options per question; remember where the right one went
+    const perm = shuffle([0, 1, 2, 3]); H.correct = perm.indexOf(ans);
+    H.cur = { q, opts: perm.map(i => opts[i]), why };
+    send(code, { t: 'q', n: H.n, total: ROUNDS, q, opts: H.cur.opts, ms: Q_TIME });
+    $('#app').innerHTML = `
+      <div class="meta"><span>QUESTION ${H.n + 1} / ${ROUNDS}</span><span id="tsec"></span></div>
+      <div class="timer"><i id="tbar"></i></div>
+      <div class="q">${esc(q)}</div>
+      <div class="opts">${H.cur.opts.map((o, i) => `<div class="opt ${LETTERS[i]}"><b>${LETTERS[i]}</b>${esc(o)}</div>`).join('')}</div>
+      <p class="center muted" id="cnt">0 of ${Object.keys(H.players).length} answered</p>
+      <p class="net" id="net" hidden></p>
+      <div class="center"><button class="btn ghost" id="skipB" type="button">Reveal now</button></div>`;
+    runTimer(Q_TIME);
+    $('#skipB').onclick = reveal;
+    clearTimeout(H.timer); H.timer = setTimeout(reveal, Q_TIME + 1200);
+  };
+  const reveal = () => {
+    if (H.phase !== 'q') return; H.phase = 'r'; clearTimeout(H.timer); cancelAnimationFrame(timerRAF);
+    const counts = [0, 0, 0, 0], gained = {};
+    for (const p of Object.values(H.players)) {
+      const a = H.answers[p.id];
+      if (a && a.c === H.correct) {
+        H.streak[p.id] = (H.streak[p.id] || 0) + 1;
+        const speed = Math.max(0, 1 - a.ms / Q_TIME);
+        gained[p.id] = Math.round(500 + 500 * speed) + 100 * (H.streak[p.id] - 1);
+      } else { H.streak[p.id] = 0; gained[p.id] = 0 }
+      if (a) counts[a.c]++;
+      H.scores[p.id] = (H.scores[p.id] || 0) + gained[p.id];
+    }
+    const b = board(), last = H.n === ROUNDS - 1;
+    send(code, { t: 'r', n: H.n, correct: H.correct, why: H.cur.why, gained, scores: H.scores, streak: H.streak, ranks: b.map(x => x.id), last });
+    const max = Math.max(1, ...counts);
+    $('#app').innerHTML = `
+      <div class="meta"><span>QUESTION ${H.n + 1} / ${ROUNDS}</span><span>ANSWER</span></div>
+      <div class="q">${esc(H.cur.q)}</div>
+      <div class="opts">${H.cur.opts.map((o, i) => `<div class="opt ${LETTERS[i]} ${i === H.correct ? 'right' : 'dim'}"><b>${LETTERS[i]}</b>${esc(o)}</div>`).join('')}</div>
+      <div class="explain">💡 ${esc(H.cur.why)}</div>
+      <div class="cards">
+        <div class="card"><div class="meta"><span>WHO PICKED WHAT</span></div><div class="bars">${counts.map((c, i) => `<div class="barrow"><span>${LETTERS[i]}</span><div class="track"><div class="fill" style="width:${c / max * 100}%;background:var(--${LETTERS[i].toLowerCase()})"></div></div><span class="center">${c}</span></div>`).join('')}</div></div>
+        <div class="card"><div class="meta"><span>TOP 5</span></div><ol class="board">${b.slice(0, 5).map((x, k) => `<li><span class="r">#${k + 1}</span><span>${esc(x.name)}${gained[x.id] ? ` <span style="color:var(--good)">+${gained[x.id]}</span>` : ''}</span><span class="s">${x.score}</span></li>`).join('')}</ol></div>
+      </div>
+      <div class="center"><button class="btn" id="nextB" type="button">${last ? 'Final results' : 'Next question'}</button></div>`;
+    $('#nextB').onclick = () => last ? final() : ask();
+    clearTimeout(H.timer); H.timer = setTimeout(() => last ? final() : ask(), REVEAL_TIME + 5000);
+  };
+  const final = () => {
+    clearTimeout(H.timer); H.phase = 'end';
+    const b = board();
+    send(code, { t: 'end', scores: H.scores, ranks: b.map(x => x.id), names: Object.fromEntries(b.map(x => [x.id, x.name])) });
+    $('#app').innerHTML = `${podium(b)}
+      <ol class="board">${b.map((x, k) => `<li><span class="r">#${k + 1}</span><span>${esc(x.name)}</span><span class="s">${x.score}</span></li>`).join('')}</ol>
+      <div class="center" style="display:flex;gap:10px;justify-content:center"><button class="btn" id="againB" type="button">Play again</button><button class="btn ghost" id="homeB" type="button">Home</button></div>`;
+    $('#againB').onclick = () => { H.scores = {}; H.streak = {}; H.n = -1; H.phase = 'lobby'; send(code, { t: 'lobby' }); lobby() };
+    $('#homeB').onclick = () => { location.hash = ''; home() };
+  };
+  const start = () => {
+    H.order = shuffle(QS.map((_, i) => i)).slice(0, ROUNDS); H.n = -1; H.scores = {}; H.streak = {};
+    ask();
+  };
+  listen(code, m => {
+    if (m.t === 'join' && m.id && m.name) {
+      const fresh = !H.players[m.id];
+      H.players[m.id] = { id: m.id, name: String(m.name).slice(0, 16) };
+      if (H.phase === 'lobby' && fresh) lobby();
+      send(code, { t: 'hi', id: m.id, phase: H.phase, n: H.n, score: H.scores[m.id] || 0 });
+      if (H.phase === 'q') send(code, { t: 'q', n: H.n, total: ROUNDS, q: H.cur.q, opts: H.cur.opts, ms: Math.max(1000, Q_TIME - (Date.now() - H.sentAt)), to: m.id });
+    }
+    if (m.t === 'a' && H.phase === 'q' && m.n === H.n && H.players[m.id] && !H.answers[m.id] && m.c >= 0 && m.c < 4) {
+      H.answers[m.id] = { c: m.c, ms: Date.now() - H.sentAt };
+      const c = $('#cnt'); if (c) c.textContent = `${Object.keys(H.answers).length} of ${Object.keys(H.players).length} answered`;
+      if (Object.keys(H.answers).length >= Object.keys(H.players).length) setTimeout(reveal, 600);
+    }
+  });
+  lobby();
+}
+function podium(b) {
+  const p = [b[1], b[0], b[2]];
+  return `<h1 class="center" style="font-size:clamp(32px,7vw,56px)">${b[0] ? esc(b[0].name) + ' wins!' : 'Game over'}</h1>
+    <div class="podium">${p.map((x, i) => x ? `<div class="p${[2, 1, 3][i]}"><div style="font-family:var(--mono);color:var(--muted)">#${[2, 1, 3][i]}</div>${esc(x.name)}<div style="font-family:var(--mono);color:var(--gold)">${x.score}</div></div>` : '<div style="visibility:hidden"></div>').join('')}</div>`;
+}
+
+// ---------------- Player ----------------
+function player(code, name) {
+  try { history.replaceState(null, '', '#' + code) } catch { }
+  const P = { n: -1, answered: false, score: 0, joined: false };
+  const wait = (title, sub) => { $('#app').innerHTML = `<div class="meta"><span>${esc(name)}</span><span>${esc(code)} · ${P.score} pts</span></div><div class="card center" style="padding:40px 20px"><h2 style="font-size:32px">${title}</h2><p class="muted" style="margin:0">${sub}</p></div><p class="net" id="net" hidden></p><div class="center"><button class="btn ghost" id="leaveB" type="button">Leave</button></div>`; $('#leaveB').onclick = () => { location.hash = ''; home() } };
+  wait('Joining…', 'Connecting to the game.');
+  const join = () => send(code, { t: 'join', id: myId, name });
+  listen(code, m => {
+    if (m.to && m.to !== myId) return;
+    if (m.t === 'hi' && m.id === myId) { P.joined = true; P.score = m.score || 0; if (m.phase === 'lobby') wait('You’re in!', 'Look at the big screen. The game starts when the host presses Start.') }
+    if (m.t === 'lobby') { P.score = 0; wait('You’re in!', 'Waiting for the host to start the next game.') }
+    if (m.t === 'q') {
+      if (m.n === P.n && P.answered) return;
+      P.n = m.n; P.answered = false; P.joined = true;
+      const sent = performance.now();
+      $('#app').innerHTML = `
+        <div class="meta"><span>Q ${m.n + 1} / ${m.total}</span><span id="tsec"></span></div>
+        <div class="timer"><i id="tbar"></i></div>
+        <div class="q" style="font-size:clamp(20px,5.5vw,34px)">${esc(m.q)}</div>
+        <div class="opts">${m.opts.map((o, i) => `<button class="opt ${LETTERS[i]}" data-c="${i}" type="button"><b>${LETTERS[i]}</b>${esc(o)}</button>`).join('')}</div>
+        <p class="net" id="net" hidden></p>`;
+      runTimer(m.ms);
+      document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+        if (P.answered) return; P.answered = true; P.pick = +b.dataset.c;
+        document.querySelectorAll('[data-c]').forEach(x => { x.disabled = true; x.classList.add(x === b ? 'picked' : 'dim') });
+        send(code, { t: 'a', id: myId, n: m.n, c: P.pick });
+        const p = document.createElement('p'); p.className = 'center muted'; p.textContent = 'Locked in! Waiting for everyone…'; $('#app').appendChild(p);
+      });
+      P.qopts = m.opts;
+    }
+    if (m.t === 'r' && m.n === P.n) {
+      cancelAnimationFrame(timerRAF);
+      const got = m.gained?.[myId] || 0, rank = (m.ranks || []).indexOf(myId) + 1, streak = m.streak?.[myId] || 0;
+      P.score = m.scores?.[myId] || 0;
+      const right = P.answered && P.pick === m.correct;
+      $('#app').innerHTML = `
+        <div class="meta"><span>${esc(name)}</span><span>${P.score} pts</span></div>
+        <div class="result ${right ? 'good' : 'bad'}">${right ? 'Correct!' : P.answered ? 'Nope' : 'Too slow'}</div>
+        <p class="center" style="font-size:22px;font-weight:800;margin:0">${right ? `+${got} points${streak > 1 ? ` · ${streak} in a row 🔥` : ''}` : 'Streak reset'}</p>
+        ${P.qopts ? `<div class="opt ${LETTERS[m.correct]} right" style="min-height:0"><b>${LETTERS[m.correct]}</b>${esc(P.qopts[m.correct])}</div>` : ''}
+        <div class="explain">💡 ${esc(m.why)}</div>
+        <p class="center muted" style="font-size:18px">You’re <b style="color:var(--gold)">#${rank || '–'}</b> of ${(m.ranks || []).length}</p>
+        <p class="net" id="net" hidden></p>`;
+    }
+    if (m.t === 'end') {
+      const b = (m.ranks || []).map(id => ({ id, name: m.names?.[id] || '?', score: m.scores?.[id] || 0 }));
+      const rank = (m.ranks || []).indexOf(myId) + 1;
+      $('#app').innerHTML = `${podium(b)}<p class="center" style="font-size:20px;font-weight:800">You finished #${rank || '–'} with ${m.scores?.[myId] || 0} points</p>
+        <ol class="board">${b.map((x, k) => `<li class="${x.id === myId ? 'me' : ''}"><span class="r">#${k + 1}</span><span>${esc(x.name)}</span><span class="s">${x.score}</span></li>`).join('')}</ol>
+        <div class="center"><button class="btn ghost" id="homeB" type="button">Home</button></div>`;
+      $('#homeB').onclick = () => { location.hash = ''; home() };
+    }
+  });
+  // join once the stream is open, and retry until the host says hi
+  setTimeout(join, 1200);
+  const retry = setInterval(() => { if (P.joined || !onMsg) return clearInterval(retry); join() }, 5000);
+  setTimeout(() => { if (!P.joined) wait('Still looking…', `No game answered on code ${esc(code)}. Check the code and that the host screen is open.`) }, 16000);
+}
+
+home();
+</script>
+</body>
+</html>
